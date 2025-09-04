@@ -1,0 +1,24 @@
+{
+  "name": "leave-application",
+  "version": "1.0.0",
+  "description": "Simple hospital staff leave application system",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "leave",
+    "hospital",
+    "staff",
+    "express",
+    "sqlite"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {
+    "body-parser": "^1.20.2",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "sqlite3": "^5.1.7"
+  }
+}

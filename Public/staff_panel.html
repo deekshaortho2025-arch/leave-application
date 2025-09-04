@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Panel - Leave Application</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f9f9f9;
+      text-align: center;
+      padding: 20px;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      position: relative;
+    }
+    .logo {
+      margin-bottom: 10px;
+    }
+    h1 {
+      color: #2c3e50;
+    }
+    form {
+      margin-top: 20px;
+      text-align: left;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 8px;
+      margin: 6px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      margin-top: 10px;
+      padding: 10px;
+      width: 100%;
+      background: #27ae60;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #219150;
+    }
+    table {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 10px;
+      border: 1px solid #ddd;
+    }
+    th {
+      background: #2c3e50;
+      color: white;
+    }
+    .logout-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: #ff4d4d;
+      color: white;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">
+      <img src="./Images/logo.png" alt="Hospital Logo" width="100" />
+    </div>
+    <h1>Staff Dashboard</h1>
+    <p><em>"Apply your leave here – Deeksha Orthopaedic Super Speciality Hospital"</em></p>
+
+    <!-- Logout Button -->
+    <button class="logout-btn" onclick="logout()">Logout</button>
+
+    <!-- Leave Application Form -->
+    <h2>Apply for Leave</h2>
+    <form id="leaveForm">
+      <input type="text" id="name" placeholder="Your Name" required />
+      <input type="text" id="department" placeholder="Department" required />
+      <label>From Date:</label>
+      <input type="date" id="from_date" required />
+      <label>To Date:</label>
+      <input type="date" id="to_date" required />
+      <textarea id="reason" placeholder="Reason for leave" rows="3" required></textarea>
+      <button type="submit">Submit Leave</button>
+    </form>
+
+    <!-- Leave History -->
+    <h2>Your Leave Requests</h2>
+    <table id="leaveTable">
+      <thead>
+        <tr>
+          <th>From</th>
+          <th>To</th>
+          <th>Reason</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    // ✅ Prevent direct access
+    if (localStorage.getItem("userRole") !== "staff") {
+      alert("Unauthorized! Please login as Staff.");
+      window.location.href = "staff_login.html";
+    }
+
+    // ✅ Logout function
+    function logout() {
+      localStorage.removeItem("userRole");
+      window.location.href = "staff_login.html";
+    }
+
+    // Submit leave request
+    document.getElementById("leaveForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const leaveData = {
+        name: document.getElementById("name").value,
+        department: document.getElementById("department").value,
+        from_date: document.getElementById("from_date").value,
+        to_date: document.getElementById("to_date").value,
+        reason: document.getElementById("reason").value
+      };
+
+      const res = await fetch("/leave", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(leaveData)
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert("✅ Leave request submitted!");
+        loadLeaves();
+      } else {
+        alert("❌ Error submitting leave");
+      }
+    });
+
+    // Load staff leave requests
+    async function loadLeaves() {
+      const res = await fetch("/leaves");
+      const data = await res.json();
+      if (data.success) {
+        const tbody = document.querySelector("#leaveTable tbody");
+        tbody.innerHTML = "";
+        data.data.forEach((leave) => {
+          if (leave.name === document.getElementById("name").value) {
+            const row = `
+              <tr>
+                <td>${leave.from_date}</td>
+                <td>${leave.to_date}</td>
+                <td>${leave.reason}</td>
+                <td>${leave.status}</td>
+              </tr>
+            `;
+            tbody.innerHTML += row;
+          }
+        });
+      }
+    }
+
+    // Auto-load leaves for logged-in staff
+    loadLeaves();
+  </script>
+</body>
+</html>

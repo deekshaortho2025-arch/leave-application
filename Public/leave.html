@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Leave Application Form</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      padding: 20px;
+    }
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .logo {
+      width: 100px;
+      margin-bottom: 15px;
+    }
+    h2 {
+      color: #333;
+      margin-bottom: 20px;
+    }
+    form {
+      text-align: left;
+    }
+    label {
+      font-weight: bold;
+      margin-top: 10px;
+      display: block;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      padding: 10px;
+      border: none;
+      margin-top: 15px;
+      width: 100%;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Hospital Logo -->
+    <img src="./Images/logo.png" alt="Hospital Logo" class="logo">
+
+    <h2>Leave Application</h2>
+
+    <form id="leaveForm">
+      <label for="name">Staff Name</label>
+      <input type="text" id="name" name="name" placeholder="Enter your name" required>
+
+      <label for="type">Leave Type</label>
+      <select id="type" name="type" required>
+        <option value="">Select Leave Type</option>
+        <option value="Casual">Casual Leave</option>
+        <option value="Sick">Sick Leave</option>
+        <option value="Paid">Paid Leave</option>
+      </select>
+
+      <label for="start">Start Date</label>
+      <input type="date" id="start" name="start" required>
+
+      <label for="end">End Date</label>
+      <input type="date" id="end" name="end" required>
+
+      <label for="reason">Reason</label>
+      <textarea id="reason" name="reason" rows="3" placeholder="Enter reason for leave" required></textarea>
+
+      <button type="submit">Submit Leave</button>
+    </form>
+  </div>
+
+  <script>
+    document.getElementById("leaveForm").addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      const data = {
+        staff_name: document.getElementById("name").value,
+        leave_type: document.getElementById("type").value,
+        start_date: document.getElementById("start").value,
+        end_date: document.getElementById("end").value,
+        reason: document.getElementById("reason").value
+      };
+
+      try {
+        const response = await fetch("http://localhost:4000/leave", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          alert("✅ Leave submitted successfully!");
+          document.getElementById("leaveForm").reset();
+        } else {
+          alert("❌ Error: " + result.error);
+        }
+      } catch (error) {
+        alert("⚠️ Could not connect to server.");
+        console.error(error);
+      }
+    });
+  </script>
+</body>
+</html>
